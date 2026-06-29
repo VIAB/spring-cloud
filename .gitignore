@@ -1,0 +1,6 @@
+# Working copy extracted from "Spring Cloud.zip" by the VM update script (not tracked)
+Spring Cloud/
+
+# Maven build output
+target/
+**/target/
