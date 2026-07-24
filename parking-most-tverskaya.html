@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Парковка у караоке «Мост» — Тверская, 12с2</title>
+  <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --text: #e8eaf0;
+      --muted: #9aa3b2;
+      --accent: #ff6b4a;
+      --green: #3ecf8e;
+      --blue: #4da3ff;
+      --border: #2a2f3d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 2rem 1.5rem 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: .5rem; }
+    .subtitle { color: var(--muted); font-size: 1rem; }
+    .badge {
+      display: inline-block;
+      background: #2a1f1c;
+      color: var(--accent);
+      border: 1px solid #5c3a32;
+      border-radius: 999px;
+      padding: .25rem .75rem;
+      font-size: .85rem;
+      margin-top: .75rem;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+    .grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: 1.2fr .8fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    #map { width: 100%; height: 520px; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: .75rem 1.25rem;
+      padding: .75rem 1.25rem 1rem;
+      font-size: .85rem; color: var(--muted);
+    }
+    .legend span::before {
+      content: ""; display: inline-block;
+      width: 10px; height: 10px; border-radius: 50%;
+      margin-right: .4rem;
+    }
+    .legend .dest::before { background: #ff4444; }
+    .legend .paid::before { background: var(--blue); }
+    .legend .free::before { background: var(--green); }
+    .recommendation {
+      padding: 1.25rem;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(135deg, #221a18, #1a1d27);
+    }
+    .recommendation h3 { color: var(--accent); font-size: 1rem; margin-bottom: .5rem; }
+    .recommendation p { color: var(--muted); font-size: .95rem; }
+    .recommendation strong { color: var(--text); }
+    .spot-list { list-style: none; }
+    .spot-list li {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .spot-list li:last-child { border-bottom: none; }
+    .spot-title { font-weight: 600; margin-bottom: .25rem; }
+    .spot-meta { font-size: .85rem; color: var(--muted); margin-bottom: .5rem; }
+    .spot-price { color: var(--blue); font-weight: 600; font-size: .95rem; }
+    .spot-price.free { color: var(--green); }
+    .spot-note { font-size: .85rem; color: var(--muted); margin-top: .35rem; }
+    .yandex-link {
+      display: inline-block;
+      margin-top: .5rem;
+      color: var(--blue);
+      text-decoration: none;
+      font-size: .85rem;
+    }
+    .yandex-link:hover { text-decoration: underline; }
+    .tips {
+      padding: 1.25rem;
+      font-size: .9rem;
+      color: var(--muted);
+    }
+    .tips ul { padding-left: 1.2rem; }
+    .tips li { margin-bottom: .4rem; }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: .8rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Парковка у караоке «Мост»</h1>
+    <p class="subtitle">Тверская ул., 12, стр. 2 · визит в 20:00 · пятница, 24 июля 2026</p>
+    <span class="badge">Данные: parking.mos.ru, Яндекс Карты, открытые справочники · июль 2026</span>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card">
+        <h2>Карта — Яндекс Карты</h2>
+        <div id="map"></div>
+        <div class="legend">
+          <span class="dest">Караоке «Мост»</span>
+          <span class="paid">Платные (до 5 мин)</span>
+          <span class="free">Бесплатные дворы (до 10 мин)</span>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card recommendation">
+          <h3>Рекомендация: самый дешёвый вариант</h3>
+          <p>
+            <strong>Козицкий пер., 1А</strong> (городская зона 0404) — <strong>450 ₽/ч</strong> в 20:00.
+            Это ближайший и самый дешёвый <em>фиксированный</em> тариф с открытым доступом в радиусе 5 минут пешком (~90 м, ~1 мин).
+          </p>
+          <p style="margin-top:.75rem">
+            С 21:00 тариф на этой улице падает до <strong>200 ₽/ч</strong>. Если планируете долгий вечер — выгоднее припарковаться чуть раньше 21:00.
+          </p>
+          <p style="margin-top:.75rem">
+            Оплата: приложение <a class="yandex-link" href="https://parking.mos.ru/">«Парковки России»</a> или паркомат.
+          </p>
+        </section>
+
+        <section class="card" style="margin-top:1.25rem">
+          <h2>Платные места (≤ 5 мин пешком)</h2>
+          <ul class="spot-list" id="paid-list"></ul>
+        </section>
+
+        <section class="card" style="margin-top:1.25rem">
+          <h2>Бесплатные дворы (≤ 10 мин, без шлагбаума)</h2>
+          <ul class="spot-list" id="free-list"></ul>
+        </section>
+
+        <section class="card tips" style="margin-top:1.25rem">
+          <strong style="color:var(--text)">Важно</strong>
+          <ul>
+            <li>На самой Тверской платная уличная парковка — бесплатных мест на улице нет.</li>
+            <li>Динамическая зона 70049 (Малый Гнездниковский) теоретически может быть дешевле, но в пятницу в 20:00 в центре обычно высокая загрузка (до 800 ₽/ч).</li>
+            <li>Крытые парковки со шлагбаумом (Тверская 3 — от 200–500 ₽/ч) находятся дальше 5 минут пешком.</li>
+            <li>Дворовые места: проверьте на месте отсутствие шлагбаума и знаков платной парковки.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    Сгенерировано 24 июля 2026 · Тарифы Московского паркинга актуальны на дату визита · Перед поездкой проверьте цену в приложении «Парковки России»
+  </footer>
+
+  <script>
+    const SPOTS = [
+      { cat: "dest", name: "Караоке «Мост»", addr: "Тверская ул., 12, стр. 2", price: null, walk_min: 0, dist_m: 15, lat: 55.7637893, lon: 37.6074246, note: "Цель поездки" },
+      { cat: "paid_best", name: "Козицкий пер., 1А (зона 0404)", addr: "Козицкий переулок, 1А", price: "450 ₽/ч (20:00–21:00), 200 ₽/ч (после 21:00)", walk_min: 1, dist_m: 90, lat: 55.7644929, lon: 37.6080239, note: "★ Самый дешёвый фиксированный тариф в радиусе 5 мин" },
+      { cat: "paid", name: "Глинищевский пер., 3 (зона 0404)", addr: "Глинищевский переулок, 3", price: "450 ₽/ч (20:00–21:00), 200 ₽/ч (после 21:00)", walk_min: 2, dist_m: 172, lat: 55.7632612, lon: 37.6097543, note: "Альтернатива" },
+      { cat: "paid", name: "Глинищевский пер., 6 (зона 0404)", addr: "Глинищевский переулок, 6", price: "450 ₽/ч (20:00–21:00), 200 ₽/ч (после 21:00)", walk_min: 3, dist_m: 208, lat: 55.7630183, lon: 37.6101826, note: "" },
+      { cat: "paid_dynamic", name: "Малый Гнездниковский 9с7 (зона 70049)", addr: "Малый Гнездниковский пер., 9с7", price: "0–800 ₽/ч (динамический)", walk_min: 2, dist_m: 145, lat: 55.7626139, lon: 37.6063432, note: "Проверьте цену в приложении — вечером пятницы обычно дорого" },
+      { cat: "free", name: "Двор, Тверская ул., 7", addr: "Тверская ул., 7", price: "0 ₽", walk_min: 1, dist_m: 98, lat: 55.7639595, lon: 37.6087376, note: "Придомовая территория, открытый въезд" },
+      { cat: "free", name: "Двор, Б. Гнездниковский пер., 6", addr: "Большой Гнездниковский пер., 6", price: "0 ₽", walk_min: 2, dist_m: 193, lat: 55.7626344, lon: 37.6049484, note: "Исторический двор, без шлагбаума" },
+      { cat: "free", name: "Двор, Б. Гнездниковский пер., 4", addr: "Большой Гнездниковский пер., 4", price: "0 ₽", walk_min: 3, dist_m: 228, lat: 55.7623247, lon: 37.6047126, note: "Исторический двор, без шлагбаума" },
+      { cat: "free", name: "Двор, Столешников пер., 6", addr: "Столешников пер., 6", price: "0 ₽", walk_min: 4, dist_m: 357, lat: 55.7616733, lon: 37.6114301, note: "Проверьте въезд на месте" },
+      { cat: "free", name: "Двор, Леонтьевский пер., 2", addr: "Леонтьевский пер., 2", price: "0 ₽", walk_min: 5, dist_m: 366, lat: 55.7609033, lon: 37.6045088, note: "Тихий переулок" },
+      { cat: "free", name: "Двор, Шведский тупик, 3", addr: "Шведский тупик, 3", price: "0 ₽", walk_min: 5, dist_m: 410, lat: 55.7606618, lon: 37.6038356, note: "Тупик, мало мест" },
+      { cat: "free", name: "Двор, Брюсов пер., 8/10", addr: "Брюсов пер., 8/10", price: "0 ₽", walk_min: 6, dist_m: 515, lat: 55.7593016, lon: 37.6089365, note: "Двор сталинской застройки" },
+      { cat: "free", name: "Двор, Б. Козихинский пер., 6", addr: "Большой Козихинский пер., 6", price: "0 ₽", walk_min: 7, dist_m: 586, lat: 55.7623174, lon: 37.5982175, note: "Вне зоны уличного тарифа" },
+      { cat: "free", name: "Двор, Б. Козихинский пер., 8", addr: "Большой Козихинский пер., 8", price: "0 ₽", walk_min: 8, dist_m: 602, lat: 55.7625935, lon: 37.5978251, note: "Придомовая территория" }
+    ];
+
+    function yandexUrl(lat, lon, name) {
+      return `https://yandex.ru/maps/?pt=${lon},${lat}&z=18&text=${encodeURIComponent(name)}`;
+    }
+
+    function renderList(id, items, isFree) {
+      const el = document.getElementById(id);
+      el.innerHTML = items.map(s => `
+        <li>
+          <div class="spot-title">${s.name}</div>
+          <div class="spot-meta">${s.dist_m} м · ~${s.walk_min} мин пешком · ${s.addr}</div>
+          <div class="spot-price${isFree ? ' free' : ''}">${s.price}</div>
+          ${s.note ? `<div class="spot-note">${s.note}</div>` : ''}
+          <a class="yandex-link" href="${yandexUrl(s.lat, s.lon, s.name)}" target="_blank" rel="noopener">Открыть в Яндекс Картах →</a>
+        </li>
+      `).join('');
+    }
+
+    const paid = SPOTS.filter(s => s.cat.startsWith('paid'));
+    const free = SPOTS.filter(s => s.cat === 'free');
+    renderList('paid-list', paid, false);
+    renderList('free-list', free, true);
+
+    const preset = { dest: 'islands#redDotIcon', paid_best: 'islands#blueCircleDotIcon', paid: 'islands#blueCircleIcon', paid_dynamic: 'islands#orangeCircleIcon', free: 'islands#greenCircleIcon' };
+
+    ymaps.ready(() => {
+      const map = new ymaps.Map('map', {
+        center: [55.7637893, 37.6074246],
+        zoom: 17,
+        controls: ['zoomControl', 'fullscreenControl', 'geolocationControl']
+      });
+
+      SPOTS.forEach(s => {
+        const pm = new ymaps.Placemark([s.lat, s.lon], {
+          balloonContentHeader: s.name,
+          balloonContentBody: [
+            s.addr,
+            s.price ? `<br><b>${s.price}</b>` : '',
+            s.dist_m ? `<br>${s.dist_m} м · ~${s.walk_min} мин пешком` : '',
+            s.note ? `<br><i>${s.note}</i>` : '',
+            `<br><a href="${yandexUrl(s.lat, s.lon, s.name)}" target="_blank">Маршрут в Яндекс Картах</a>`
+          ].join(''),
+          hintContent: s.name
+        }, { preset: preset[s.cat] || 'islands#grayCircleIcon' });
+        map.geoObjects.add(pm);
+      });
+
+      map.setBounds(map.geoObjects.getBounds(), { checkZoomRange: true, zoomMargin: 40 });
+    });
+  </script>
+</body>
+</html>
